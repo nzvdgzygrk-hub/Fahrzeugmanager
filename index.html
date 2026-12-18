@@ -96,7 +96,7 @@
     }
     .mazda-info summary::-webkit-details-marker { display: none; }
     .mazda-info summary::after { content: "+"; margin-left: auto; font-size: 1.3rem; }
-    .mazda-info[open] summary::after { content: "−"; }
+    .mazda-info[open] > summary::after, .mazda-info details[open] > summary::after { content: "−"; }
     .mazda-info summary span {
       flex: none;
       width: 25px;
@@ -107,6 +107,7 @@
       color: white;
       font-family: Georgia, serif;
     }
+    .mazda-info details { border-top: 1px solid #dce5ed; }
     .mazda-info section { border-top: 1px solid #dce5ed; padding: 14px; }
     .mazda-info h3 { margin: 0; color: #174e7a; font-size: 1.05rem; }
     .mazda-info p, .mazda-info dl { margin: 8px 0 0; }
@@ -145,6 +146,10 @@
     </p>
     <ul>
       <li><strong>TÜV:</strong> <span id="dashTuevInfo">keine Daten</span></li>
+      <li><strong>Motoröl laut Kanister:</strong> MANNOL Energy Formula OP 7701 · 5W-30<br>
+        <small>ACEA C3 · Eignung für den Mazda vor dem Einfüllen im Handbuch prüfen.</small>
+      </li>
+      <li><strong>Ölwechsel mit Filter:</strong> ca. <strong>3,8 Liter</strong> · Ein 5-Liter-Kanister reicht.</li>
       <li><strong>Letzter Ölwechsel:</strong> <span id="dashOilInfo">keine Einträge gefunden</span></li>
       <li><strong>Nächster Ölwechsel:</strong> <span id="dashNextOilInfo">keine Daten</span></li>
       <li><strong>Letzter Verbrauch:</strong> <span id="dashFuelInfo">keine Tankdaten</span></li>
@@ -163,20 +168,41 @@
       <section>
         <h3>Mazda 2 DY · 1.4 Benzin</h3>
         <dl>
+          <dt>Typ</dt><dd>DY · Pkw geschlossen</dd>
           <dt>HSN / TSN</dt><dd>7118 / 273</dd>
-          <dt>Hubraum</dt><dd>1.388 cm³</dd>
-          <dt>Leistung</dt><dd>59 kW (80 PS)</dd>
+          <dt>Motor</dt><dd>Benzin · 1.388 cm³</dd>
+          <dt>Leistung</dt><dd>59 kW (80 PS) bei 5.700 U/min</dd>
+          <dt>Höchsttempo</dt><dd>164 km/h</dd>
+          <dt>Abgasnorm</dt><dd>Euro 4 · 157 g CO₂/km</dd>
+          <dt>Reifen vorn und hinten</dt><dd>175/65 R14 82T</dd>
+          <dt>Sitzplätze</dt><dd>5</dd>
         </dl>
       </section>
-      <section>
-        <h3>Mein Fahrzeugschein</h3>
-        <dl id="mazdaSpecs" hidden></dl>
-        <p class="small-text">Die Angaben bleiben in diesem Browser. Eine neue JSON-Datei ersetzt die bisherigen Angaben in diesem Abschnitt.</p>
-        <label for="mazdaFile">Fahrzeugdaten laden</label>
-        <input id="mazdaFile" type="file" accept=".json,application/json" style="max-width:100%">
-        <button id="clearMazdaSpecs" hidden>Angaben entfernen</button>
-        <p id="mazdaStatus" role="status"></p>
-      </section>
+      <details>
+        <summary>Maße, Gewichte und Anhängerbetrieb</summary>
+        <section>
+          <dl>
+            <dt>Länge × Breite</dt><dd>3.925 × 1.680 mm</dd>
+            <dt>Höhe</dt><dd>1.530 bis 1.545 mm</dd>
+            <dt>Leermasse</dt><dd>ab 1.125 kg</dd>
+            <dt>Zul. Gesamtmasse</dt><dd>1.510 kg</dd>
+            <dt>Achslast vorn / hinten</dt><dd>770 / 790 kg</dd>
+            <dt>Anhängelast gebremst</dt><dd>900 kg</dd>
+            <dt>Anhängelast ungebremst</dt><dd>500 kg</dd>
+          </dl>
+        </section>
+      </details>
+      <details>
+        <summary>Eigene Angaben aus einer Datei laden</summary>
+        <section>
+          <dl id="mazdaSpecs" hidden></dl>
+          <p class="small-text">Die Angaben bleiben in diesem Browser. Eine neue JSON-Datei ersetzt die bisherigen Angaben in diesem Abschnitt.</p>
+          <label for="mazdaFile">Fahrzeugdaten laden</label>
+          <input id="mazdaFile" type="file" accept=".json,application/json" style="max-width:100%">
+          <button id="clearMazdaSpecs" hidden>Angaben entfernen</button>
+          <p id="mazdaStatus" role="status"></p>
+        </section>
+      </details>
     </details>
   </div>
 
