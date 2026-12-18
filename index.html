@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fahrzeugmanager</title>
   <style>
     body {
@@ -77,6 +78,56 @@
     .highlight {
       font-weight: bold;
     }
+    .mazda-info {
+      background: white;
+      color: #203348;
+      border: 1px solid #c5d6e5;
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+    .mazda-info summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #174e7a;
+    }
+    .mazda-info summary::-webkit-details-marker { display: none; }
+    .mazda-info summary::after { content: "+"; margin-left: auto; font-size: 1.3rem; }
+    .mazda-info[open] summary::after { content: "−"; }
+    .mazda-info summary span {
+      flex: none;
+      width: 25px;
+      line-height: 25px;
+      border-radius: 50%;
+      text-align: center;
+      background: #174e7a;
+      color: white;
+      font-family: Georgia, serif;
+    }
+    .mazda-info section { border-top: 1px solid #dce5ed; padding: 14px; }
+    .mazda-info h3 { margin: 0; color: #174e7a; font-size: 1.05rem; }
+    .mazda-info p, .mazda-info dl { margin: 8px 0 0; }
+    .mazda-info .oil-check {
+      background: #fff4d9;
+      color: #684205;
+      border-left: 3px solid #cc8500;
+      padding: 10px;
+    }
+    .mazda-info dl { display: grid; grid-template-columns: 2fr 3fr; gap: 6px 12px; }
+    .mazda-info dl[hidden] { display: none; }
+    .mazda-info dd { margin: 0; font-weight: bold; }
+    .mazda-info a { color: #174e7a; }
+    @media (max-width: 700px) {
+      body { margin: 10px; }
+      h1 { font-size: 1.6rem; }
+      h2 { font-size: 1.2rem; }
+      .box { padding: 10px; overflow-wrap: anywhere; }
+      .flex-col { min-width: 0; }
+      table { display: block; overflow-x: auto; overflow-wrap: normal; }
+    }
   </style>
 </head>
 <body>
@@ -98,6 +149,35 @@
       <li><strong>Nächster Ölwechsel:</strong> <span id="dashNextOilInfo">keine Daten</span></li>
       <li><strong>Letzter Verbrauch:</strong> <span id="dashFuelInfo">keine Tankdaten</span></li>
     </ul>
+    <details class="mazda-info">
+      <summary><span aria-hidden="true">i</span>Mazda 2 DY · Motoröl &amp; Fahrzeugdaten</summary>
+      <section>
+        <h3>Ölwechsel mit Filter · ca. 3,8 Liter</h3>
+        <p>Für den 1,4‑Liter-Benziner mit 80 PS. Nach dem Wechsel den Ölstand am Peilstab prüfen. Beim Nachfüllen nur die fehlende Menge ergänzen.</p>
+        <p><strong>MANNOL Energy Formula OP 7701</strong><br>
+          SAE 5W‑30 · API SP · ACEA C3 · 5‑Liter-Kanister</p>
+        <p class="oil-check"><strong>Eignung prüfen.</strong> Auf dem Kanister steht ACEA C3.
+          Für diesen Motor nennt <a href="https://www.repareo.de/oelwechsel-mazda-2/" target="_blank" rel="noopener noreferrer">repareo</a>
+          ACEA A1/B1 oder A3/B3. Vor dem Einfüllen die Vorgaben im Mazda-Handbuch prüfen.</p>
+      </section>
+      <section>
+        <h3>Mazda 2 DY · 1.4 Benzin</h3>
+        <dl>
+          <dt>HSN / TSN</dt><dd>7118 / 273</dd>
+          <dt>Hubraum</dt><dd>1.388 cm³</dd>
+          <dt>Leistung</dt><dd>59 kW (80 PS)</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>Mein Fahrzeugschein</h3>
+        <dl id="mazdaSpecs" hidden></dl>
+        <p class="small-text">Die Angaben bleiben in diesem Browser. Eine neue JSON-Datei ersetzt die bisherigen Angaben in diesem Abschnitt.</p>
+        <label for="mazdaFile">Fahrzeugdaten laden</label>
+        <input id="mazdaFile" type="file" accept=".json,application/json" style="max-width:100%">
+        <button id="clearMazdaSpecs" hidden>Angaben entfernen</button>
+        <p id="mazdaStatus" role="status"></p>
+      </section>
+    </details>
   </div>
 
   <!-- Fahrzeugdaten -->
@@ -284,6 +364,48 @@
 
   <script>
     const PASSWORD = "Fatih";
+    const MAZDA_SPECS_KEY = "mazda_dy_specs_v1";
+    const specsList = document.getElementById("mazdaSpecs");
+    const specsStatus = document.getElementById("mazdaStatus");
+    const clearSpecs = document.getElementById("clearMazdaSpecs");
+
+    function showMazdaSpecs() {
+      const entries = Object.entries(JSON.parse(localStorage.getItem(MAZDA_SPECS_KEY) || "{}"));
+      specsList.replaceChildren();
+      specsList.hidden = clearSpecs.hidden = entries.length === 0;
+      for (const [label, value] of entries) {
+        const term = document.createElement("dt");
+        const detail = document.createElement("dd");
+        term.textContent = label;
+        detail.textContent = value;
+        specsList.append(term, detail);
+      }
+    }
+
+    document.getElementById("mazdaFile").onchange = async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      event.target.value = "";
+      try {
+        if (file.size > 16384) throw new Error();
+        const data = JSON.parse(await file.text());
+        if (data["HSN / TSN"] !== "7118 / 273" ||
+            !Object.values(data).every(value => typeof value === "string")) throw new Error();
+        localStorage.setItem(MAZDA_SPECS_KEY, JSON.stringify(data));
+        showMazdaSpecs();
+        specsStatus.textContent = "Fahrzeugschein lokal gespeichert. Der HU-Termin im Dashboard bleibt separat bearbeitbar.";
+      } catch {
+        specsStatus.textContent = "Import fehlgeschlagen. Bitte die JSON-Datei für den Mazda 2 DY auswählen.";
+      }
+    };
+
+    clearSpecs.onclick = () => {
+      if (!confirm("Lokal importierte Angaben zum Mazda entfernen?")) return;
+      localStorage.removeItem(MAZDA_SPECS_KEY);
+      showMazdaSpecs();
+      specsStatus.textContent = "Angaben entfernt.";
+    };
+
     const VEHICLE_KEY = "fahrzeug_daten_v1";
     const WARTUNG_KEY = "fahrzeug_wartung_v1";
     const TANKEN_KEY = "fahrzeug_tanken_v1";
@@ -372,6 +494,9 @@
 
     function deleteVehicleData() {
       askPasswordThen(() => {
+        localStorage.removeItem(MAZDA_SPECS_KEY);
+        showMazdaSpecs();
+        specsStatus.textContent = "";
         localStorage.removeItem(VEHICLE_KEY);
         loadVehicleData();
         renderDashboard();
@@ -930,6 +1055,8 @@
         localStorage.removeItem(INSPEKTION_KEY);
         localStorage.removeItem(OELINTERVALL_KEY);
         localStorage.removeItem(TANK_DEFAULT_KEY);
+        localStorage.removeItem(MAZDA_SPECS_KEY);
+        specsStatus.textContent = "";
 
         init(); // alles neu laden + Seed
         deleteMessage.textContent = "Alle Daten wurden gelöscht.";
@@ -963,6 +1090,7 @@
       deleteAllButton.onclick = deleteAllData;
 
       // Laden
+      showMazdaSpecs();
       loadVehicleData();
       loadOelIntervall();
       seedInitialWartung();
